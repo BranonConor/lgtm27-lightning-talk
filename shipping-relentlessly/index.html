@@ -447,11 +447,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <script>
 // Step back into the Vibes Coding deck, which plays before this one.
+// Inside the combined player at the site root, the player owns the handoff.
 window.addEventListener("keydown", e => {
+ if(window.parent!==window)return;
  if(e.altKey||e.metaKey||e.ctrlKey||!["ArrowLeft","ArrowUp","PageUp"].includes(e.key))return;
  if(index!==0)return;
  e.preventDefault();e.stopImmediatePropagation();
- location.href="../#11";
+ location.href="../vibes-coding/#11";
 },true);
 </script>
 </body>
