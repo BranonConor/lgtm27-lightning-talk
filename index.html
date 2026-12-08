@@ -5491,6 +5491,74 @@ Make sure you’re not the only one who can run it.</div><div data-text-path="0.
   }).observe(player);
 })();
 </script>
+<style>
+#vibes-controls{position:fixed;z-index:4;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#101411ed;border:1px solid #6b627c;border-radius:9px;padding:5px;opacity:0;transition:opacity .2s;white-space:nowrap;font:16px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#f6f5fa}
+#vibes-controls.visible,#vibes-controls:focus-within,#vibes-controls:hover{opacity:1}
+#vibes-controls button{font:inherit;border:0;border-radius:5px;color:#f6f5fa;padding:7px 11px;background:transparent;cursor:pointer}
+#vibes-controls button:hover{background:#232337}
+#vibes-controls button:focus-visible{outline:2px solid #c3fa52;outline-offset:4px}
+#vibes-count{font-size:13px;color:#c1c2cc;padding:0 6px}
+@media print{#vibes-controls{display:none}}
+</style>
+<nav id="vibes-controls" class="visible" aria-label="Presentation controls">
+  <button type="button" id="vibes-previous" aria-label="Previous slide" title="Previous slide (Left arrow)">←</button>
+  <span id="vibes-count"></span>
+  <button type="button" id="vibes-next" aria-label="Next slide" title="Next slide (Right arrow)">→</button>
+  <button type="button" id="vibes-fullscreen" title="Fullscreen (F)">Fullscreen</button>
+</nav>
+<script>
+// Same control menu as the Shipping deck, minus notes, so both talks present
+// the same way. Buttons reuse the deck's own arrow-key handling, which also
+// carries the handoff into Shipping from the last slide.
+(function () {
+  var controls = document.getElementById("vibes-controls");
+  var count = document.getElementById("vibes-count");
+  var fullscreen = document.getElementById("vibes-fullscreen");
+  var total = document.querySelectorAll(".deck-slide").length;
+  var timer;
+
+  function current() {
+    var m = /^#(\d+)$/.exec(location.hash);
+    return m ? Number(m[1]) : 1;
+  }
+  function updateCount() {
+    count.textContent = current() + " / " + total;
+  }
+  function press(key) {
+    window.dispatchEvent(new KeyboardEvent("keydown", {key: key, code: key, bubbles: true, cancelable: true}));
+  }
+  function reveal() {
+    controls.classList.add("visible");
+    clearTimeout(timer);
+    timer = setTimeout(function () { controls.classList.remove("visible"); }, 3500);
+  }
+
+  // The deck treats any click as "advance", so keep menu clicks to the menu.
+  controls.addEventListener("click", function (e) { e.stopPropagation(); });
+  controls.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "Enter") e.stopPropagation();
+  });
+  document.getElementById("vibes-previous").addEventListener("click", function () { press("ArrowLeft"); });
+  document.getElementById("vibes-next").addEventListener("click", function () { press("ArrowRight"); });
+  fullscreen.addEventListener("click", function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+  document.addEventListener("fullscreenchange", function () {
+    fullscreen.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+  });
+
+  // The deck rewrites the hash without a hashchange event, so follow its pager.
+  var pager = document.querySelector(".deck-pager");
+  if (pager) new MutationObserver(updateCount).observe(pager, {childList: true, characterData: true, subtree: true});
+  window.addEventListener("hashchange", updateCount);
+  window.addEventListener("keydown", function () { setTimeout(updateCount, 0); });
+  window.addEventListener("pointermove", reveal);
+  window.addEventListener("pointerdown", reveal);
+  updateCount();
+  reveal();
+})();
+</script>
 <script>
 // Hand off to the Shipping Relentlessly deck so both talks play back to back.
 (function () {
