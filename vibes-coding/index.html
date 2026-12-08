@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src data: blob:; media-src data: blob:; frame-src about: https://www.youtube-nocookie.com https://www.youtube.com; child-src about: https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src data: blob:; media-src 'self' data: blob:; frame-src about: https://www.youtube-nocookie.com https://www.youtube.com; child-src about: https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="hz:slide-selector" content=".slide">
 <meta name="hz:canvas-width" content="1920">
@@ -5428,15 +5428,28 @@ Make sure you’re not the only one who can run it.</div><div data-text-path="0.
   const fallback = player.querySelector('.vibes-video-fallback');
   const back = fallback.querySelector('.vibes-video-back');
   const openLink = player.querySelector('.vibes-video-open');
-  let frame = null;
+  let video = null;
+
+  fallback.querySelector('span').textContent = 'The local clip could not be played.';
 
   function resetPlayer() {
-    if (frame) {
-      frame.remove();
-      frame = null;
+    if (video) {
+      video.pause();
+      video.remove();
+      video = null;
     }
     fallback.hidden = true;
     button.hidden = false;
+    openLink.hidden = false;
+  }
+
+  function showPlaybackError(failedVideo) {
+    if (video !== failedVideo) return;
+    video.remove();
+    video = null;
+    fallback.hidden = false;
+    button.hidden = true;
+    fallback.querySelector('a').focus({preventScroll: true});
   }
 
   button.addEventListener('keydown', function (event) {
@@ -5457,30 +5470,47 @@ Make sure you’re not the only one who can run it.</div><div data-text-path="0.
     if (event.key === ' ' || event.key === 'Enter') event.stopPropagation();
   });
   back.addEventListener('click', function () {
-    fallback.hidden = true;
-    button.hidden = false;
+    resetPlayer();
     button.focus({preventScroll: true});
   });
 
   button.addEventListener('click', function (event) {
     event.stopPropagation();
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
-      button.hidden = true;
-      fallback.hidden = false;
-      fallback.querySelector('a').focus({preventScroll: true});
-      return;
-    }
-
-    frame = document.createElement('iframe');
-    frame.title = 'Phoenix Suns: Seven Seconds or Less, 0:40 to 1:00';
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.style.cssText = 'position: absolute; inset: 1.5%; width: 97%; height: 97%; border: 0; background: #272332;';
-    frame.src = 'https://www.youtube.com/embed/JpWHGYpzxJk?start=40&end=60&autoplay=1&rel=0&playsinline=1';
-    player.appendChild(frame);
+    const currentVideo = document.createElement('video');
+    currentVideo.src = 'phoenix-suns-40-60.mp4';
+    currentVideo.controls = true;
+    currentVideo.playsInline = true;
+    currentVideo.preload = 'metadata';
+    currentVideo.tabIndex = 0;
+    currentVideo.setAttribute('aria-label', 'Phoenix Suns clip from 0:40 to 1:00');
+    currentVideo.style.cssText = 'position: absolute; inset: 1.5%; width: 97%; height: 97%; background: #272332;';
+    const captions = document.createElement('track');
+    captions.kind = 'captions';
+    captions.label = 'English (auto-generated)';
+    captions.srclang = 'en';
+    captions.src = 'phoenix-suns-40-60.en.vtt';
+    currentVideo.appendChild(captions);
+    ['click', 'touchstart', 'touchend', 'wheel'].forEach(function (type) {
+      currentVideo.addEventListener(type, function (e) { e.stopPropagation(); });
+    });
+    currentVideo.addEventListener('keydown', function (e) {
+      if (e.key !== 'f' && e.key !== 'F') e.stopPropagation();
+    });
+    currentVideo.addEventListener('error', function () {
+      if (video !== currentVideo) return;
+      console.error('Unable to load the local clip:', currentVideo.error);
+      showPlaybackError(currentVideo);
+    });
+    video = currentVideo;
+    player.appendChild(currentVideo);
     button.hidden = true;
-    frame.focus({preventScroll: true});
+    openLink.hidden = true;
+    currentVideo.focus({preventScroll: true});
+    currentVideo.play().catch(function (error) {
+      if (video !== currentVideo) return;
+      console.error('Unable to play the local clip:', error);
+      showPlaybackError(currentVideo);
+    });
   });
 
   new MutationObserver(function () {

@@ -18,4 +18,4 @@ Deep links: `/#N` opens overall slide N (1–11 are Vibes Coding, 12–33 are Sh
 
 On the standalone pages, going past the last Vibes Coding slide opens Shipping Relentlessly, and going back from its first slide returns to Vibes Coding.
 
-The Vibes Coding video embed only plays over http(s), not from a `file://` copy. To preview locally, run `python3 -m http.server 8765` and open http://127.0.0.1:8765/.
+The Vibes Coding video clip is included locally with auto-generated English captions. To preview locally, run `python3 -m http.server 8765` and open http://127.0.0.1:8765/.
