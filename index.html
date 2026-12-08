@@ -123,6 +123,7 @@ html,body{margin:0;height:100%;background:#0d0d12;overflow:hidden}
     return function (e) {
       if (e.altKey || e.metaKey || e.ctrlKey) return;
       var key = e.key;
+      if (e.target.closest && e.target.closest("video") && key !== "f" && key !== "F") return;
       if (key === " " && e.target.closest && e.target.closest("button,a,iframe")) return;
       var forward = forwardKeys.indexOf(key) >= 0 || (key === " " && !e.shiftKey);
       var back = backKeys.indexOf(key) >= 0 || (key === " " && e.shiftKey);
